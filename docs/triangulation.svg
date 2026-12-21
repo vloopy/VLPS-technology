@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" font-family="ui-monospace,Menlo,Consolas,monospace">
+  <rect width="900" height="480" fill="#07090c"/>
+  <text x="30" y="40" fill="#fff" font-size="20" font-weight="700">FAR DEPTH: AI SEEDS, THEN TELE–TELE TRIANGULATION</text>
+  <text x="30" y="64" fill="#8a94a0" font-size="13">top view · the same far detail seen by the tele from two places on the walked route</text>
+  <path d="M80 420 C 200 400, 300 380, 420 370 S 640 360, 700 350" fill="none" stroke="#e8b84a" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <text x="80" y="445" fill="#e8b84a" font-size="13">walked route (ARCore poses)</text>
+  <circle cx="300" cy="384" r="9" fill="#fff"/><text x="268" y="410" fill="#fff" font-size="12">tele A</text>
+  <circle cx="520" cy="366" r="9" fill="#fff"/><text x="500" y="392" fill="#fff" font-size="12">tele B</text>
+  <line x1="300" y1="384" x2="640" y2="120" stroke="#4aa8e8" stroke-width="2"/>
+  <line x1="520" y1="366" x2="640" y2="120" stroke="#4aa8e8" stroke-width="2"/>
+  <circle cx="640" cy="120" r="8" fill="#4ac8b8"/>
+  <text x="656" y="115" fill="#4ac8b8" font-size="14" font-weight="700">triangulated: measured</text>
+  <text x="656" y="134" fill="#8a94a0" font-size="12">~10 cm at 20 m with a 1 m step</text>
+  <g fill="#e86aa8" fill-opacity=".8">
+    <circle cx="560" cy="150" r="4"/><circle cx="600" cy="170" r="4"/><circle cx="700" cy="160" r="4"/>
+    <circle cx="590" cy="100" r="4"/><circle cx="690" cy="95" r="4"/><circle cx="740" cy="140" r="4"/>
+  </g>
+  <text x="30" y="110" fill="#e86aa8" font-size="13">● AI seeds (Depth Anything V2): provisional,</text>
+  <text x="30" y="128" fill="#e86aa8" font-size="13">  pulled onto the measurements as they arrive</text>
+  <path d="M120 300 L 300 230 L 360 300 Z" fill="#6ac86a" fill-opacity=".12" stroke="#6ac86a"/>
+  <text x="30" y="200" fill="#6ac86a" font-size="13">ground by sectors:</text>
+  <text x="30" y="218" fill="#6ac86a" font-size="12">accepted after 3 matches</text>
+</svg>

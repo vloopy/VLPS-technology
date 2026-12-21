@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="ui-monospace,Menlo,Consolas,monospace">
+  <rect width="800" height="460" fill="#07090c"/>
+  <text x="30" y="40" fill="#fff" font-size="20" font-weight="700">THREE BACK CAMERAS AT ONCE</text>
+  <text x="30" y="64" fill="#8a94a0" font-size="13">one pose from ARCore · pictures taken in turn on one AI thread</text>
+  <!-- wedges from the phone at (400,420) -->
+  <path d="M400 410 L40 250 L760 250 Z" fill="#e8b84a" fill-opacity=".10" stroke="#e8b84a" stroke-width="1.5"/>
+  <path d="M400 410 L190 150 L610 150 Z" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M400 410 L355 90 L445 90 Z" fill="#4aa8e8" fill-opacity=".18" stroke="#4aa8e8" stroke-width="1.5"/>
+  <rect x="370" y="405" width="60" height="40" rx="8" fill="#1a1f26" stroke="#8a94a0"/>
+  <circle cx="388" cy="425" r="6" fill="#e8b84a"/><circle cx="400" cy="425" r="6" fill="#fff"/><circle cx="412" cy="425" r="6" fill="#4aa8e8"/>
+  <text x="30" y="372" fill="#e8b84a" font-size="14" font-weight="700">ULTRAWIDE 0.6×</text>
+  <text x="30" y="390" fill="#e8b84a" font-size="12">beside the path, undistorted</text>
+  <text x="30" y="406" fill="#e8b84a" font-size="12">onto the main view</text>
+  <text x="30" y="170" fill="#fff" font-size="14" font-weight="700">MAIN 1×</text>
+  <text x="30" y="188" fill="#c8cdd3" font-size="12">ARCore pose + measured</text>
+  <text x="30" y="204" fill="#c8cdd3" font-size="12">depth, a few metres</text>
+  <text x="460" y="100" fill="#4aa8e8" font-size="14" font-weight="700">TELE 3×</text>
+  <text x="460" y="116" fill="#4aa8e8" font-size="12">3× the pixels far away · tens of metres</text>
+  <line x1="355" y1="90" x2="445" y2="90" stroke="#4aa8e8" stroke-dasharray="4 4"/>
+  <text x="640" y="440" fill="#8a94a0" font-size="12">VLPS · vloop · 2026</text>
+</svg>

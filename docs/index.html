@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLPS · three-camera live Gaussian Splatting, fused live with a PC</title>
+<meta name="description" content="Public technical disclosure of VLPS by vloop (Valeriu Petrut Viasu), first published 21 December 2026.">
+<style>
+:root{--bg:#07090c;--panel:#10151b;--line:#232a33;--text:#d9dee4;--dim:#8a94a0;--gold:#e8b84a;--teal:#4ac8b8;--blue:#4aa8e8;--pink:#e86aa8}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{border-bottom:1px solid var(--line);padding:48px 24px 36px;background:radial-gradient(1200px 300px at 20% -10%,#1b2430 0%,transparent 70%)}
+.wrap{max-width:880px;margin:0 auto}
+.logo{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;color:var(--gold)}
+h1{font:700 clamp(28px,5vw,44px)/1.12 ui-sans-serif,system-ui,sans-serif;margin:14px 0 12px;color:#fff;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0}
+.lang{margin-top:22px;display:flex;gap:8px}
+.lang button{font:600 13px ui-monospace,Menlo,monospace;background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
+.lang button[aria-pressed=true]{color:#07090c;background:var(--gold);border-color:var(--gold)}
+main{padding:16px 24px 64px}
+h2{font:700 22px/1.3 ui-sans-serif,system-ui,sans-serif;color:#fff;margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:40px 0 10px}
+strong{color:#fff}
+a{color:var(--teal)}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+td:first-child{white-space:nowrap;color:#fff}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:18px 0}
+ul,ol{padding-left:22px} li{margin:6px 0}
+article[hidden]{display:none}
+.films{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:32px 0 8px}
+.film{margin:0}
+.films-note{grid-column:1/-1;color:var(--dim);font-size:14px;text-align:center;margin:4px 0 0}
+@media (max-width:700px){.films{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto}}
+.film video{display:block;width:100%;aspect-ratio:9/16;background:#000;border:1px solid var(--line);border-radius:12px}
+.film figcaption{color:#c8cdd3;font-size:13px;margin-top:8px;text-align:center}
+footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px}
+@media (max-width:600px){td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">V L P S · VLOOP LAB PROJECT SCAN</div>
+  <h1 data-en="Three-camera live Gaussian Splatting on a phone, fused live with a PC" data-ro="Gaussian Splatting live pe telefon cu trei camere, în fuziune live cu un PC">Three-camera live Gaussian Splatting on a phone, fused live with a PC</h1>
+  <p class="sub" data-en="Public technical disclosure · first published 21 December 2026 · Valeriu Petrut Viasu (vloop)" data-ro="Descriere tehnică publică · publicată prima dată pe 21 decembrie 2026 · Valeriu Petrut Viasu (vloop)">Public technical disclosure · first published 21 December 2026 · Valeriu Petrut Viasu (vloop)</p>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set="en" aria-pressed="true">English</button>
+    <button type="button" data-set="ro" aria-pressed="false">Română</button>
+  </div>
+</div></header>
+<main class="wrap">
+<div class="films">
+  <figure class="film">
+    <video src="film-scan.mp4" poster="film-scan.jpg" controls playsinline preload="none"></video>
+    <figcaption data-en="Walking through a supermarket (with sound)." data-ro="Prin supermarket (cu sunet).">Walking through a supermarket (with sound).</figcaption>
+  </figure>
+  <figure class="film">
+    <video src="film-shop.mp4" poster="film-shop.jpg" controls playsinline preload="none"></video>
+    <figcaption data-en="A small shop, scanned in millions of points." data-ro="Un magazin mic, scanat în milioane de puncte.">A small shop, scanned in millions of points.</figcaption>
+  </figure>
+  <figure class="film">
+    <video src="film-street.mp4" poster="film-street.jpg" controls playsinline preload="none"></video>
+    <figcaption data-en="A street outside: the tele throws points far ahead (yellow)." data-ro="Pe stradă: tele-ul aruncă puncte departe, în față (galben).">A street outside: the tele throws points far ahead (yellow).</figcaption>
+  </figure>
+  <p class="films-note" data-en="Real scans as FILM SCAN, made by VLPS Trainer: above, the map in which each camera's points arrive, coloured by camera; below, what the phone saw." data-ro="Scanuri reale ca FILM SCAN, făcute de VLPS Trainer: sus, harta în care sosesc punctele fiecărei camere, colorate după cameră; jos, ce a văzut telefonul.">Real scans as FILM SCAN, made by VLPS Trainer: above, the map in which each camera's points arrive, coloured by camera; below, what the phone saw.</p>
+</div>
+<article lang="en" id="en">
+<p><strong>vloop lab project scan</strong> · by Valeriu Petrut Viasu (vloop), Romania · contact: viasupetrut@gmail.com
+Public technical disclosure, first published 21 December 2026</p>
+<p>VLPS is an Android app (on Google Play, in closed testing since December 2026) that scans the world into a
+3D Gaussian Splatting scene in real time, on the phone, over the live camera (AR), and then turns the scan
+into a playable audiovisual instrument. A companion Windows program, <strong>VLPS Trainer</strong>, trains the scan to
+high quality on an NVIDIA graphics card and, while scanning, works <strong>live together with the phone</strong>.</p>
+<p>This page describes how it works, so that the approach and its date are on public record. It contains no
+source code; the app and its code remain the author's.</p>
+<hr />
+<h2>1. Three back cameras working at once, during AR tracking</h2>
+<p>Phones with several back cameras normally let an app use one of them at a time while AR tracking runs.
+VLPS runs <strong>all three</strong> during a scan ("Take a walk" mode), each with its own job:</p>
+<table>
+<thead>
+<tr>
+<th>Camera</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Main (1×)</strong></td>
+<td>Runs ARCore: the phone's position and direction at every moment (6-DoF pose), plus measured depth and colour for everything within a few metres.</td>
+</tr>
+<tr>
+<td><strong>Ultrawide (0.6×)</strong></td>
+<td>Sees far to the left and right of the main view, so what lies beside the walked path enters the scan too. Its picture is straightened (lens distortion corrected, with the correction chosen by an automatic A/B test of the match against the main image) and registered onto the main camera's geometry, so its pixels get poses from ARCore.</td>
+</tr>
+<tr>
+<td><strong>Tele (3×)</strong></td>
+<td>Sees the middle third three times bigger: far things get three times the pixels. It reaches tens of metres ahead (up to ~30 m and beyond).</td>
+</tr>
+</tbody>
+</table>
+<p>On every keyframe the phone takes a picture with each camera <strong>one after another on one shared AI thread</strong>,
+so the three never compete for the same hardware at the same instant. The ultrawide and tele frames are
+tied to the ARCore pose of the nearest main frame by their timestamps and their fixed position on the
+phone's body.</p>
+<h2>2. Far depth from a phone: AI seeds, then triangulation along the walked route</h2>
+<p>A phone's depth sensor (or ARCore's depth) stops at a few metres. VLPS gets far geometry from the tele:</p>
+<ol>
+<li><strong>Monocular AI depth as seeds.</strong> A depth network (Depth Anything V2, on the phone's NPU / GPU / CPU) runs on
+   the tele picture. Its output is used only where the model still tells distances apart; those points
+   are marked <em>provisional</em> and coloured slightly differently until confirmed.</li>
+<li><strong>Tele–tele triangulation.</strong> As the user walks, the same far detail is seen by the tele from two
+   different places along the route. The two rays are intersected and the point is placed where they meet:
+   a <em>measured</em> distance, not a guess (at 20 m with a 1 m step between pictures the error is about 10 cm).
+   Triangulated points pin the provisional ones around them; the provisional ones are pulled onto the
+   measurements as they arrive and are refined as the walker gets closer.</li>
+<li><strong>The ground, sector by sector.</strong> The space around the walker is split into angular sectors; for each,
+   the ground height is found and accepted only after being found three times in a row at the same height.
+   Far points falling near it are snapped onto it, and when a sector's ground is corrected, the points
+   snapped earlier move with it (no stepped "terraces" on far flat ground).</li>
+</ol>
+<h2>3. Memory along the way: walking any distance</h2>
+<p>Only what is around the walker stays in memory. What is left behind beyond a set distance <em>along the walked
+route</em> (not a sphere around the camera) is written to storage in small packets tied to points of the route,
+a little at a time so the frame rate does not drop, and comes back when the walker returns near that part
+of the route. Scans of any length fit on a phone.</p>
+<h2>4. Live fusion: the phone and a PC scanning together (PC FUSION)</h2>
+<p>While scanning, the phone connects to VLPS Trainer on a PC (USB cable through a reverse port, or Wi-Fi /
+hotspot), over TLS with a certificate pinned at pairing. The PC becomes a second brain for the scan:</p>
+<ul>
+<li><strong>What the phone sends, per camera.</strong> For each of the three cameras: the picture, its pose (from ARCore),
+  a grid of viewing rays for that lens (so the PC never needs the lens model), and the phone's own sparse,
+  measured depth for that view as a <em>prompt</em>. The main camera's picture is sent downscaled for depth; the
+  ultrawide and tele as needed.</li>
+<li><strong>What the PC does.</strong></li>
+<li><em>Fine metric depth</em> for all three cameras with a prompt-guided depth model (Prompt Depth Anything),
+    where the phone's measured depth anchors the network's output to real metres.</li>
+<li><em>Triangulation</em> across the cameras and across time (feature matching between views taken within a few
+    seconds and 0.12–4 m apart).</li>
+<li><em>Route correction:</em> a slow drift of the phone's path is measured against the triangulated geometry and a
+    small shift is sent back; the phone folds it into its pose so new points land in the right place.</li>
+<li><strong>What comes back.</strong> Depth grids and points per camera, with flags saying which are measured,
+  triangulated or only estimated. The phone draws them into the live scan at once.</li>
+<li><strong>Heavy mode.</strong> When the walker moves fast or the phone gets hot, the phone stops filling holes itself and
+  leaves it to the PC: the phone only measures, tracks and sends; the PC returns only the cells ARCore did
+  not measure.</li>
+<li><strong>Clean training data.</strong> Points the PC only <em>estimated</em> are shown on the phone but are kept out of the
+  training package; training starts from measured and triangulated points only.</li>
+<li><strong>Full HD straight to the PC.</strong> Keyframe photos at full resolution go directly to the PC during the
+  scan (the phone keeps a half-size copy); when the scan's package arrives, the PC swaps the full-size
+  photos in and rescales the camera intrinsics, so training sees the full detail without filling the phone.</li>
+</ul>
+<h2>5. Training and the scan film (VLPS Trainer)</h2>
+<p>The PC trains the scan into high-quality Gaussian splats on the graphics card (gsplat), starting from the
+phone's points and keyframes. During the scan the phone writes a <strong>points journal</strong>: every batch of points
+with its time, the camera position and <em>which source made it</em> (main measured, main AI fill, ultrawide,
+tele, PC fine depth, PC triangulation). From it the Trainer makes <strong>FILM SCAN</strong>: a vertical film where,
+above, an axonometric map shows the points flying from the camera that made them and landing, then
+turning into splats, and below, the frame photos interpolated by optical flow, with sound.</p>
+<h2>6. The scan as an instrument (Play)</h2>
+<p>After scanning, the scan becomes millions of particles with physics, driven by touch (up to 3 million,
+with cell culling and level of detail). Touching a point plays a note from its colour, from its place in
+space (spatial sound); every visual style has its own synthesiser; beats and an arpeggiator follow the
+same key; colours can take nuances from the chosen instrument's palette.</p>
+<h2>7. One build for every phone</h2>
+<p>The AI runs through one runtime that picks the phone's NPU (Snapdragon, MediaTek, Google Tensor…), else
+its GPU, else its CPU. The scan adapts its pace and the cameras it uses to what the phone can do.</p>
+<hr />
+<h3>Timeline (2026)</h3>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Milestone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>early December</td>
+<td>VLPS (then "Splatter"): live Gaussian splat scanning in AR on a phone, Play mode</td>
+</tr>
+<tr>
+<td>14 December</td>
+<td>"Take a walk": scanning while walking; main + ultrawide running beside ARCore confirmed on device</td>
+</tr>
+<tr>
+<td>14–15 December</td>
+<td>Tele 3× added: all three back cameras at once during a scan</td>
+</tr>
+<tr>
+<td>16–18 December</td>
+<td>Tele far depth: AI seeds, tele–tele triangulation along the route, ground by sectors</td>
+</tr>
+<tr>
+<td>18 December</td>
+<td>One adaptive build for any phone (NPU / GPU / CPU)</td>
+</tr>
+<tr>
+<td>19–21 December</td>
+<td>PC FUSION: live phone–PC scanning, Full HD keyframes to the PC, FILM SCAN</td>
+</tr>
+<tr>
+<td>21 December</td>
+<td>Version 452 with PC FUSION prepared for Google Play closed testing; this disclosure published</td>
+</tr>
+</tbody>
+</table>
+<h3>Diagrams</h3>
+<p><img alt="The three cameras" src="cameras.svg" />
+<img alt="Live fusion" src="fusion.svg" />
+<img alt="Tele triangulation along the route" src="triangulation.svg" /></p>
+<hr />
+<p>© 2026 Valeriu Petrut Viasu (vloop). All rights reserved. This text and its diagrams are published as a
+public description of the work and its date; no licence to the software is granted.
+Named third-party components (ARCore, Depth Anything V2, Prompt Depth Anything, gsplat, LiteRT) belong to
+their authors and are used under their own licences.</p>
+</article>
+<article lang="ro" id="ro" hidden>
+<p><strong>vloop lab project scan</strong> · de Valeriu Petrut Viasu (vloop), România · contact: viasupetrut@gmail.com
+Descriere tehnică publică, publicată prima dată pe 21 decembrie 2026</p>
+<p>VLPS este o aplicație Android (pe Google Play, în testare închisă din decembrie 2026) care scanează lumea
+într-o scenă 3D Gaussian Splatting în timp real, pe telefon, peste imaginea camerei (AR), și apoi face din
+scan un instrument audiovizual cu care te joci. Un program-pereche pentru Windows, <strong>VLPS Trainer</strong>,
+antrenează scanul la calitate mare pe o placă NVIDIA și, în timpul scanării, lucrează <strong>live împreună cu
+telefonul</strong>.</p>
+<p>Pagina descrie cum funcționează, ca abordarea și data ei să fie publice. Nu conține cod sursă; aplicația și
+codul ei rămân ale autorului.</p>
+<hr />
+<h2>1. Trei camere din spate care lucrează deodată, în timpul tracking-ului AR</h2>
+<p>Pe telefoanele cu mai multe camere în spate, o aplicație folosește de obicei una singură cât timp rulează
+tracking-ul AR. VLPS le folosește <strong>pe toate trei</strong> în timpul scanării (modul „Take a walk”), fiecare cu
+treaba ei:</p>
+<table>
+<thead>
+<tr>
+<th>Camera</th>
+<th>Treaba ei</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Principala (1×)</strong></td>
+<td>Rulează ARCore: poziția și direcția telefonului în fiecare clipă (poză 6-DoF), plus adâncimea măsurată și culoarea pentru tot ce e la câțiva metri.</td>
+</tr>
+<tr>
+<td><strong>Ultrawide (0.6×)</strong></td>
+<td>Vede mult în stânga și în dreapta imaginii principale, așa că intră în scan și ce e pe lângă drum. Imaginea ei e îndreptată (distorsiunea lentilei corectată, cu varianta de corecție aleasă printr-un test A/B automat al potrivirii cu imaginea principală) și așezată pe geometria camerei principale, deci pixelii ei primesc poziții de la ARCore.</td>
+</tr>
+<tr>
+<td><strong>Tele (3×)</strong></td>
+<td>Vede treimea din mijloc de trei ori mai mare: lucrurile îndepărtate au de trei ori mai mulți pixeli. Ajunge la zeci de metri în față (până la ~30 m și mai departe).</td>
+</tr>
+</tbody>
+</table>
+<p>La fiecare cadru-cheie telefonul face câte o poză cu fiecare cameră, <strong>una după alta, pe un singur fir de AI
+comun</strong>, ca cele trei să nu se bată niciodată pe același hardware în aceeași clipă. Cadrele ultrawide și
+tele sunt legate de poza ARCore a celui mai apropiat cadru principal prin marcajele de timp și prin poziția
+lor fixă pe corpul telefonului.</p>
+<h2>2. Adâncime departe de pe un telefon: semințe AI, apoi triangulare de-a lungul drumului</h2>
+<p>Senzorul de adâncime al telefonului (sau adâncimea ARCore) se oprește la câțiva metri. VLPS ia geometria
+de departe de la tele:</p>
+<ol>
+<li><strong>Adâncime AI dintr-o singură poză, ca semințe.</strong> O rețea de adâncime (Depth Anything V2, pe NPU / GPU /
+   CPU-ul telefonului) rulează pe poza tele. Rezultatul e folosit doar unde modelul încă deosebește
+   distanțele; punctele astea sunt marcate <em>provizorii</em> și colorate puțin altfel până sunt confirmate.</li>
+<li><strong>Triangulare tele–tele.</strong> Pe măsură ce mergi, același detaliu îndepărtat e văzut de tele din două
+   locuri diferite ale drumului. Cele două raze se intersectează și punctul e pus unde se întâlnesc: o
+   distanță <em>măsurată</em>, nu ghicită (la 20 m, cu 1 m între poze, eroarea e de vreo 10 cm). Punctele
+   triangulate le fixează pe cele provizorii din jur; cele provizorii sunt trase pe măsurători pe măsură ce
+   acestea vin și sunt rafinate pe măsură ce te apropii.</li>
+<li><strong>Solul, pe sectoare.</strong> Spațiul din jur e împărțit în sectoare unghiulare; pentru fiecare se află
+   înălțimea solului, acceptată doar după ce e găsită de trei ori la rând la aceeași înălțime. Punctele de
+   departe care cad lângă el sunt lipite pe el, iar când solul unui sector se corectează, punctele lipite
+   înainte se mută odată cu el (fără „terase” pe terenul plat îndepărtat).</li>
+</ol>
+<h2>3. Memorie pe drum: mergi oricât</h2>
+<p>În memorie rămâne doar ce e în jurul tău. Ce lași în urmă dincolo de o distanță stabilită <em>de-a lungul
+drumului parcurs</em> (nu o sferă în jurul camerei) e scris pe disc în pachete mici legate de puncte ale
+drumului, câte puțin, ca să nu scadă fluiditatea, și revine când te întorci lângă acea parte a drumului.
+Scanuri de orice lungime încap pe un telefon.</p>
+<h2>4. Fuziune live: telefonul și un PC scanează împreună (PC FUSION)</h2>
+<p>În timpul scanării, telefonul se conectează la VLPS Trainer pe un PC (cablu USB printr-un port invers, sau
+Wi-Fi / hotspot), prin TLS cu certificatul fixat la împerechere. PC-ul devine un al doilea creier al
+scanului:</p>
+<ul>
+<li><strong>Ce trimite telefonul, pe fiecare cameră.</strong> Pentru fiecare din cele trei camere: poza, poziția ei (de la
+  ARCore), o grilă de raze de vedere pentru acea lentilă (ca PC-ul să nu aibă nevoie de modelul lentilei) și
+  adâncimea măsurată, rară, a telefonului pentru acea vedere, ca <em>indiciu</em> (prompt). Poza camerei
+  principale pleacă micșorată pentru adâncime; ultrawide și tele după nevoie.</li>
+<li><strong>Ce face PC-ul.</strong></li>
+<li><em>Adâncime metrică fină</em> pentru toate cele trei camere, cu un model de adâncime ghidat de indiciu
+    (Prompt Depth Anything), unde adâncimea măsurată de telefon ancorează rezultatul rețelei în metri reali.</li>
+<li><em>Triangulare</em> între camere și în timp (potrivire de detalii între vederi luate la câteva secunde și
+    0,12–4 m distanță).</li>
+<li><em>Corectarea drumului:</em> o derivă lentă a drumului telefonului e măsurată față de geometria triangulată și
+    o mică deplasare e trimisă înapoi; telefonul o include în poziția lui, ca punctele noi să cadă unde
+    trebuie.</li>
+<li><strong>Ce se întoarce.</strong> Grile de adâncime și puncte pe fiecare cameră, cu semne care spun care sunt măsurate,
+  triangulate sau doar estimate. Telefonul le desenează imediat în scanul live.</li>
+<li><strong>Modul greu.</strong> Când mergi repede sau telefonul se încălzește, telefonul nu mai umple singur golurile și
+  le lasă PC-ului: telefonul doar măsoară, urmărește și trimite; PC-ul întoarce doar celulele pe care ARCore
+  nu le-a măsurat.</li>
+<li><strong>Date curate pentru antrenare.</strong> Punctele doar <em>estimate</em> de PC se văd pe telefon, dar nu intră în
+  pachetul de antrenare; antrenarea pornește doar din puncte măsurate și triangulate.</li>
+<li><strong>Full HD direct pe PC.</strong> Pozele cadrelor-cheie la rezoluție întreagă merg direct pe PC în timpul
+  scanării (pe telefon rămâne o copie la jumătate); când vine pachetul scanului, PC-ul pune pozele mari în
+  locul lor și recalculează parametrii camerei, așa că antrenarea vede tot detaliul fără să umple telefonul.</li>
+</ul>
+<h2>5. Antrenarea și filmul scanului (VLPS Trainer)</h2>
+<p>PC-ul antrenează scanul în splaturi Gaussian de calitate mare pe placa video (gsplat), pornind de la
+punctele și cadrele telefonului. În timpul scanării telefonul scrie un <strong>jurnal al punctelor</strong>: fiecare
+lot de puncte cu ora lui, poziția camerei și <em>sursa care l-a făcut</em> (principala măsurat, principala umplut
+de AI, ultrawide, tele, adâncime fină PC, triangulare PC). Din el Trainer-ul face <strong>FILM SCAN</strong>: un film
+vertical în care, sus, o hartă axonometrică arată punctele zburând din camera care le-a făcut și
+așezându-se, apoi devenind splaturi, iar jos pozele cadrelor interpolate prin flux optic, cu sunet.</p>
+<h2>6. Scanul ca instrument (Joacă)</h2>
+<p>După scanare, scanul devine milioane de particule cu fizică, mișcate prin atingere (până la 3 milioane, cu
+eliminarea celulelor nevăzute și nivel de detaliu). Atingerea unui punct cântă o notă din culoarea lui, din
+locul lui în spațiu (sunet spațial); fiecare stil vizual are sintetizatorul lui; beat-urile și arpegiatorul
+merg în aceeași tonalitate; culorile pot lua nuanțe din paleta instrumentului ales.</p>
+<h2>7. Un singur build pentru orice telefon</h2>
+<p>AI-ul rulează printr-un singur motor care alege NPU-ul telefonului (Snapdragon, MediaTek, Google Tensor…),
+altfel GPU-ul, altfel procesorul. Scanarea își adaptează ritmul și camerele folosite la ce poate telefonul.</p>
+<hr />
+<h3>Cronologie (2026)</h3>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Etapă</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>începutul lui decembrie</td>
+<td>VLPS (atunci „Splatter”): scanare Gaussian splat live în AR pe telefon, modul Joacă</td>
+</tr>
+<tr>
+<td>14 decembrie</td>
+<td>„Take a walk”: scanare din mers; principala + ultrawide lângă ARCore, confirmat pe telefon</td>
+</tr>
+<tr>
+<td>14–15 decembrie</td>
+<td>Tele 3× adăugat: toate cele trei camere din spate deodată în timpul scanării</td>
+</tr>
+<tr>
+<td>16–18 decembrie</td>
+<td>Adâncime departe din tele: semințe AI, triangulare tele–tele pe drum, sol pe sectoare</td>
+</tr>
+<tr>
+<td>18 decembrie</td>
+<td>Un singur build adaptiv pentru orice telefon (NPU / GPU / CPU)</td>
+</tr>
+<tr>
+<td>19–21 decembrie</td>
+<td>PC FUSION: scanare live telefon–PC, cadre Full HD pe PC, FILM SCAN</td>
+</tr>
+<tr>
+<td>21 decembrie</td>
+<td>Versiunea 452 cu PC FUSION pregătită pentru testarea închisă pe Google Play; descrierea de față publicată</td>
+</tr>
+</tbody>
+</table>
+<h3>Diagrame</h3>
+<p><img alt="Cele trei camere" src="cameras.svg" />
+<img alt="Fuziunea live" src="fusion.svg" />
+<img alt="Triangularea tele pe drum" src="triangulation.svg" /></p>
+<hr />
+<p>© 2026 Valeriu Petrut Viasu (vloop). Toate drepturile rezervate. Textul și diagramele sunt publicate ca
+descriere publică a lucrării și a datei ei; nu se acordă nicio licență pentru software.
+Componentele terțe numite (ARCore, Depth Anything V2, Prompt Depth Anything, gsplat, LiteRT) aparțin
+autorilor lor și sunt folosite sub licențele lor.</p>
+</article>
+</main>
+<footer><div class="wrap">VLPS · vloop · viasupetrut@gmail.com</div></footer>
+<script>
+(function(){
+  function set(l){
+    document.getElementById('en').hidden = l!=='en';
+    document.getElementById('ro').hidden = l!=='ro';
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-'+l+']').forEach(function(e){ e.textContent = e.getAttribute('data-'+l); });
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.set===l); });
+    try{ localStorage.setItem('vlps-lang', l); }catch(e){}
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.set); }); });
+  var l = null; try{ l = localStorage.getItem('vlps-lang'); }catch(e){}
+  if(!l) l = (navigator.language||'').toLowerCase().indexOf('ro')===0 ? 'ro' : 'en';
+  set(l);
+})();
+</script>
+</body>
+</html>
