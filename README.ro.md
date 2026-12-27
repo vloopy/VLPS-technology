@@ -3,7 +3,7 @@
 **vloop lab project scan** · de Valeriu Petrut Viasu (vloop), România · contact: viasupetrut@gmail.com
 Descriere tehnică publică, publicată prima dată pe 21 decembrie 2026 · [English](README.md) · [Pagina web](https://vloopy.github.io/VLPS-technology/)
 
-VLPS este o aplicație Android (pe Google Play, în testare închisă din decembrie 2026) care scanează lumea
+VLPS este o aplicație Android ([public pe Google Play](https://play.google.com/store/apps/details?id=ro.vloopy.vlps) din 26 decembrie 2026) care scanează lumea
 într-o scenă 3D Gaussian Splatting în timp real, pe telefon, peste imaginea camerei (AR), și apoi face din
 scan un instrument audiovizual cu care te joci. Un program-pereche pentru Windows, **VLPS Trainer**,
 antrenează scanul la calitate mare pe o placă NVIDIA și, în timpul scanării, lucrează **live împreună cu
@@ -124,6 +124,7 @@ altfel GPU-ul, altfel procesorul. Scanarea își adaptează ritmul și camerele 
 | 18 decembrie | Un singur build adaptiv pentru orice telefon (NPU / GPU / CPU) |
 | 19–21 decembrie | PC FUSION: scanare live telefon–PC, cadre Full HD pe PC, FILM SCAN |
 | 21 decembrie | Versiunea 452 cu PC FUSION pregătită pentru testarea închisă pe Google Play; descrierea de față publicată |
+| 26 decembrie | Versiunea 1.2 publică pe Google Play |
 
 ### Diagrame
 

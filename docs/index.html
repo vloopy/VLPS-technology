@@ -15,7 +15,9 @@ header{border-bottom:1px solid var(--line);padding:48px 24px 36px;background:rad
 .logo{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;color:var(--gold)}
 h1{font:700 clamp(28px,5vw,44px)/1.12 ui-sans-serif,system-ui,sans-serif;margin:14px 0 12px;color:#fff;letter-spacing:-.01em}
 .sub{color:var(--dim);margin:0}
-.lang{margin-top:22px;display:flex;gap:8px}
+.play{display:inline-block;margin-top:22px;font:700 15px/1 ui-sans-serif,system-ui,sans-serif;color:#07090c;background:var(--teal);border-radius:8px;padding:13px 20px;text-decoration:none}
+.play:hover{background:#6ad8ca}
+.lang{margin-top:18px;display:flex;gap:8px}
 .lang button{font:600 13px ui-monospace,Menlo,monospace;background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
 .lang button[aria-pressed=true]{color:#07090c;background:var(--gold);border-color:var(--gold)}
 main{padding:16px 24px 64px}
@@ -46,6 +48,7 @@ footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:
   <div class="logo">V L P S · VLOOP LAB PROJECT SCAN</div>
   <h1 data-en="Three-camera live Gaussian Splatting on a phone, fused live with a PC" data-ro="Gaussian Splatting live pe telefon cu trei camere, în fuziune live cu un PC">Three-camera live Gaussian Splatting on a phone, fused live with a PC</h1>
   <p class="sub" data-en="Public technical disclosure · first published 21 December 2026 · Valeriu Petrut Viasu (vloop)" data-ro="Descriere tehnică publică · publicată prima dată pe 21 decembrie 2026 · Valeriu Petrut Viasu (vloop)">Public technical disclosure · first published 21 December 2026 · Valeriu Petrut Viasu (vloop)</p>
+  <a class="play" href="https://play.google.com/store/apps/details?id=ro.vloopy.vlps" data-en="Get it on Google Play" data-ro="Ia-o din Google Play">Get it on Google Play</a>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-set="en" aria-pressed="true">English</button>
     <button type="button" data-set="ro" aria-pressed="false">Română</button>
@@ -70,7 +73,7 @@ footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:
 <article lang="en" id="en">
 <p><strong>vloop lab project scan</strong> · by Valeriu Petrut Viasu (vloop), Romania · contact: viasupetrut@gmail.com
 Public technical disclosure, first published 21 December 2026</p>
-<p>VLPS is an Android app (on Google Play, in closed testing since December 2026) that scans the world into a
+<p>VLPS is an Android app (<a href="https://play.google.com/store/apps/details?id=ro.vloopy.vlps">public on Google Play</a> since 26 December 2026) that scans the world into a
 3D Gaussian Splatting scene in real time, on the phone, over the live camera (AR), and then turns the scan
 into a playable audiovisual instrument. A companion Windows program, <strong>VLPS Trainer</strong>, trains the scan to
 high quality on an NVIDIA graphics card and, while scanning, works <strong>live together with the phone</strong>.</p>
@@ -206,6 +209,10 @@ its GPU, else its CPU. The scan adapts its pace and the cameras it uses to what 
 <td>21 December</td>
 <td>Version 452 with PC FUSION prepared for Google Play closed testing; this disclosure published</td>
 </tr>
+<tr>
+<td>26 December</td>
+<td>Version 1.2 public on Google Play</td>
+</tr>
 </tbody>
 </table>
 <h3>Diagrams</h3>
@@ -221,7 +228,7 @@ their authors and are used under their own licences.</p>
 <article lang="ro" id="ro" hidden>
 <p><strong>vloop lab project scan</strong> · de Valeriu Petrut Viasu (vloop), România · contact: viasupetrut@gmail.com
 Descriere tehnică publică, publicată prima dată pe 21 decembrie 2026</p>
-<p>VLPS este o aplicație Android (pe Google Play, în testare închisă din decembrie 2026) care scanează lumea
+<p>VLPS este o aplicație Android (<a href="https://play.google.com/store/apps/details?id=ro.vloopy.vlps">public pe Google Play</a> din 26 decembrie 2026) care scanează lumea
 într-o scenă 3D Gaussian Splatting în timp real, pe telefon, peste imaginea camerei (AR), și apoi face din
 scan un instrument audiovizual cu care te joci. Un program-pereche pentru Windows, <strong>VLPS Trainer</strong>,
 antrenează scanul la calitate mare pe o placă NVIDIA și, în timpul scanării, lucrează <strong>live împreună cu
@@ -361,6 +368,10 @@ altfel GPU-ul, altfel procesorul. Scanarea își adaptează ritmul și camerele 
 <tr>
 <td>21 decembrie</td>
 <td>Versiunea 452 cu PC FUSION pregătită pentru testarea închisă pe Google Play; descrierea de față publicată</td>
+</tr>
+<tr>
+<td>26 decembrie</td>
+<td>Versiunea 1.2 publică pe Google Play</td>
 </tr>
 </tbody>
 </table>
